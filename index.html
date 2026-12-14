@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda Samuka Studio</title>
+<title>SAM · Samuka Studio</title>
+<link rel="manifest" href="./sam.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./sam-180.png">
+<link rel="icon" href="./sam-192.png">
+<meta name="apple-mobile-web-app-title" content="SAM">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0c">
 <meta name="description" content="Agenda editorial de conteúdo para um estúdio de redes sociais. Mostra um painel geral com anel de progresso da semana, uma pasta por cliente com calendário próprio e um banco de referências. Aceita importar uma agenda colada ou enviada em texto. Acesso individual pelo Google.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -113,7 +120,7 @@ body.locked{padding:0;overflow-x:hidden}
 .sync.on i{background:var(--ok)}
 main{padding:0 16px}
 </style>
-<div class="bar"><div class="brand"><i></i>Samuka Studio</div><button class="fab" id="fab">+ Nova peça</button></div>
+<div class="bar"><div class="brand"><i></i>Samuka Studio</div><button id="findSAM" class="outline">Buscar ＋</button><button class="fab" id="fab">+ Nova peça</button></div>
 <div id="account"><div class="sync" role="status" id="sync"><i></i><span>conectando</span></div><button class="jump" id="backup" hidden>Baixar cópia</button><button id="exit">Sair</button></div>
 <main id="view"></main>
 <style>
@@ -180,11 +187,16 @@ const ink=c=>['#1d3bff','#ff5b3a','#9b7bff'].includes(c)?'#fff':'#111';
 const arrOf=c=>({events,refs,rfolders,clients})[c];
 function persist(col,obj){
  const arr=arrOf(col),k=arr.findIndex(x=>x.id===obj.id);
+ if(col==='events'&&k>=0)recordSAM(arr[k],'Edição');
  if(k>=0)arr[k]=obj;else arr.push(obj);
  save();render()
 }
+function recordSAM(old,label){
+ historySAM=[{old,label,at:new Date().toLocaleDateString('pt-BR')},...historySAM].slice(0,25)
+}
 function remove(col,id){
  const arr=arrOf(col),k=arr.findIndex(x=>x.id===id);
+ if(col==='events'&&k>=0)recordSAM(arr[k],'Lixeira');
  if(k>=0)arr.splice(k,1);
  save();render()
 }
@@ -244,6 +256,16 @@ function calendar(c){
     const k=iso(d),l=by[k]||[];
     g.append(h('button',{class:'day'+(d.getMonth()!==cur.getMonth()?' out':'')+(k===today?' today':''),'aria-label':d.toLocaleDateString('pt-BR')+', '+l.length+' peças','aria-pressed':k===sel,style:'animation-delay:'+(i*8)+'ms',onclick:()=>{sel=k;cur=parse(k);render();if(innerWidth<990) $('.panel').scrollIntoView({block:'nearest'})}},
       h('span',null,d.getDate()),h('div',{class:'dots'},l.slice(0,4).map(e=>h('i',{style:'background:'+ccol(e.client)})),l.length>4?h('em',null,'+'+(l.length-4)):null)))}
+  let swipeOrigin;
+  g.addEventListener('touchstart',e=>swipeOrigin=e.touches.length===1?e.touches[0]:null,{passive:true});
+  g.addEventListener('touchend',e=>{
+   if(!swipeOrigin)return;
+   const end=e.changedTouches[0],dx=end.clientX-swipeOrigin.clientX;
+   if(Math.abs(dx)>65&&Math.abs(end.clientY-swipeOrigin.clientY)<35){
+    cur=new Date(cur.getFullYear(),cur.getMonth()+(dx<0?1:-1),1);sel=iso(cur);render()
+   }
+   swipeOrigin=null
+  },{passive:true});
   wrap.append(h('div',{class:'mhead'},h('h2',null,MESES[cur.getMonth()]+' '+cur.getFullYear()),
     h('div',null,h('button',{class:'ib','aria-label':'Mês anterior',onclick:()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);sel=iso(cur);render()}},'‹'),
       h('button',{class:'ib',onclick:()=>{sel=iso(now);cur=new Date(now.getFullYear(),now.getMonth(),1);render()}},'Hoje'),
@@ -358,10 +380,92 @@ function newGroup(){
   groups.push(v.name);group=v.name;save();render()
  })
 }
+let historySAM=[];
+const samButton=(label,onclick)=>h('button',{class:'samAction',onclick},label);
+function daily(){
+ const d=new Date(),today=iso(d),hour=d.getHours(),g=hour<12?'Bom dia':hour<18?'Boa tarde':'Boa noite';
+ const due=events.filter(e=>e.status!=='publicado').sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+ const count=due.filter(e=>e.date===today).length,late=due.filter(e=>e.date<today||e.date===today&&e.time&&e.time<pad(hour)+':'+pad(d.getMinutes())).length;
+ const next=due.find(e=>e.date>today||e.date===today&&(!e.time||e.time>=pad(hour)+':'+pad(d.getMinutes())));
+ return h('div',{id:'daily'},h('button',{class:'hello',onclick:()=>{sel=today;cur=d;goCalendar()}},g+', Samuka',h('small',null,(count?count+' para publicar hoje':'Dia livre de entregas')+(late?' · '+late+' em atraso':''))),
+ next?h('button',{class:'upnext',onclick:()=>editEvent(next)},h('small',null,'Próxima · '+next.date.slice(5).split('-').reverse().join('/')+' '+(next.time||'')),cname(next.client)+' / '+next.title):null)
+}
+function tickSAM(){
+ if(!loaded||studio.hidden)return;
+ const d=new Date(),changed=iso(now)!==iso(d);now.setTime(+d);
+ if(changed&&!$('#modal').childElementCount)render();
+ else $('#daily')?.replaceWith(daily())
+}
+setInterval(tickSAM,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickSAM()});
+function samPanel(title,...items){
+ const m=$('#modal');
+ m.replaceChildren(h('div',{class:'ov',onclick:e=>{if(e.target.classList.contains('ov'))m.replaceChildren()}},h('div',{class:'sheet samPanel',role:'dialog','aria-label':title},h('button',{class:'outline',style:'float:right',onclick:()=>m.replaceChildren()},'Fechar'),h('h3',null,title),items)))
+}
+function finder(){
+ const input=h('input',{class:'f',type:'search',placeholder:'Cliente, ideia, referência…','aria-label':'Busca universal'}),out=h('div');
+ const clean=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const rows=[];
+ function add(label,x,fn){rows.push([label,clean(label+' '+Object.entries(x).filter(([k,v])=>typeof v==='string'&&k!=='cover'&&!v.startsWith('data:')).map(a=>a[1]).join(' ')),fn])}
+ for(const c of clients){
+  add('Cliente · '+c.name,c,()=>openClient(c));
+  for(const key of ['materials','presets'])for(const x of c[key]||[])add(c.name+' · '+x.name,x,()=>{openClient(c);editResource(c,key,x)})
+ }
+ for(const x of events)add(x.date+' · '+cname(x.client)+' / '+x.title,x,()=>editEvent(x));
+ for(const x of refs)add('Acervo · '+cname(x.client)+' / '+(x.title||x.link),x,()=>editRef(x));
+ input.oninput=()=>{
+  const q=clean(input.value.trim());
+  if(!q){out.replaceChildren(samButton('＋ Capturar ideia',()=>{sel=iso(new Date());editEvent()}),samButton('＋ Salvar referência',()=>editRef()),samButton('Relatório e planejamento',monthly),samButton('Histórico e lixeira',journal));return}
+  const hits=rows.filter(r=>r[1].includes(q));
+  out.replaceChildren(...hits.map(([label,_,fn])=>samButton(label,()=>{$('#modal').replaceChildren();fn()})));
+  if(!hits.length)out.textContent='Nenhum resultado'
+ };
+ samPanel('Buscar',input,out);input.oninput();input.focus()
+}
+$('#findSAM').onclick=finder;
+function monthly(){
+ const month=h('input',{class:'f',type:'month',value:iso(now).slice(0,7),'aria-label':'Mês'}),out=h('div');
+ month.oninput=()=>{
+  const list=events.filter(x=>x.date.slice(0,7)===month.value);
+  out.replaceChildren(h('p',null,list.length+' peças · '+list.filter(x=>x.status==='publicado').length+' publicadas'),...clients.map(c=>{
+   const a=list.filter(x=>x.client===c.id);
+   return h('p',null,c.name+' · '+a.filter(x=>x.status==='publicado').length+' de '+a.length+' publicadas')
+  }),samButton('Copiar para o mês seguinte',()=>{
+   const copies=[];
+   for(const x of list){
+    const d=parse(x.date),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);
+    d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+    const y={...x,id:nid(),date:iso(d),status:'ideia',link:''};
+    if(![...events,...copies].some(e=>duplicate(e,y)))copies.push(y)
+   }
+   if(!copies.length)return alert('Nenhuma peça nova para copiar.');
+   if(confirm('Criar '+copies.length+' ideias em '+copies[0].date.slice(0,7)+' sem links? Dias excedentes vão para o último dia do mês.')){
+    events.push(...copies);save();render();month.value=copies[0].date.slice(0,7);month.oninput()
+   }
+  }))
+ };
+ samPanel('Produção',month,out);month.oninput()
+}
+function journal(){
+ samPanel('Histórico',h('p',null,'Últimas 25 alterações de peças. Toque para restaurar a versão anterior ou recuperar da lixeira.'),...historySAM.map(({old,label,at})=>samButton(at+' · '+label+' / '+old.title,()=>{
+  if(!cmap()[old.client])return alert('O cliente foi excluído.');
+  if(events.some(e=>e.id!==old.id&&duplicate(e,old)))return alert('Peça duplicada.');
+  if(confirm('Restaurar esta versão?')){persist('events',old);journal()}
+ })))
+}
+function reminder(e){
+ const date=new Date(e.date+'T'+(e.time||'09:00'));
+ if(!(+date>Date.now()+900000))return alert('Escolha uma entrega a mais de 15 minutos de agora.');
+ const stamp=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SAM//Agenda//PT','BEGIN:VEVENT','UID:'+e.id.replace(/[^a-z0-9]/gi,'')+'@samuka0001.github.io','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(date),'DURATION:PT15M','SUMMARY:SAM - Entrega agendada','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Entrega em 15 minutos','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''];
+ const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+ const a=h('a',{href:url,download:'SAM-'+e.date+'.ics'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+
 function viewHome(){
  const v=h('div',{class:'home'}),s=readiness(null),dates=mode==='week'?weekRange():monthRange();
  const range=dates.map(x=>x.slice(5).split('-').reverse().join('/')).join(' — ');
- if(route.p==='home')v.append(h('section',{class:'stage'},h('div',{class:'summary'},
+ if(route.p==='home')v.append(daily(),h('section',{class:'stage'},h('div',{class:'summary'},
   h('div',{class:'overline'},'Produção geral   /   '+range),
   h('h1',null,mode==='week'?'Esta ':'Este ',h('em',null,mode==='week'?'semana':'mês')),
   h('div',{class:'meter'},h('strong',null,s.ratio+'%'),h('div',null,h('b',null,s.ready+' de '+s.t+' peças prontas'),h('div',null,s.done+' publicadas · '+(s.t-s.ready)+' em produção'))),
@@ -446,6 +550,7 @@ function viewClient(){
  const s=readiness(c.id);
  return h('div',{class:'clientpage'},h('button',{class:'jump',onclick:()=>go('clients')},'← Clientes'),
   h('div',{class:'clienttitle'},logo(c),h('div',null,h('h1',null,c.name),h('small',null,s.ready+' de '+s.t+' prontas · '+s.done+' publicadas')),modeSwitch()),
+  h('button',{class:'jump',onclick:e=>{const on=e.target.closest('.clientpage').classList.toggle('focusSAM');e.target.textContent=on?'Sair do foco':'Focar na agenda'}},'Focar na agenda'),
   calendar(c.id),resources(c,'materials'),resources(c,'presets'),
   h('div',{class:'headrow'},h('button',{class:'outline',onclick:()=>importer(c.id)},'Importar agenda'),h('button',{class:'outline',onclick:()=>editClient(c)},'Editar cliente')))
 }
@@ -520,8 +625,12 @@ function editEvent(e,source){const n=!e;if(!clients.length){editClient();return}
     if(source||route.p==='client')route={p:'client',c:v.client};
     sel=v.date;const d=parse(v.date);cur=new Date(d.getFullYear(),d.getMonth(),1);
     persist('events',{...e,...v,id:e.id||nid()});
+    if(v.status==='publicado'&&e.status!==v.status){
+     const toast=h('div',{role:'status',style:'position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#d7ffac;color:#121212;padding:12px 20px;border-radius:24px;z-index:50'},'✓ Publicada');
+     studio.append(toast);setTimeout(()=>toast.remove(),1800)
+    }
     if(source)requestAnimationFrame(()=>$('.panel')?.scrollIntoView({block:'center'}))},
-    n?null:()=>remove('events',e.id));
+    n?null:()=>remove('events',e.id),n?null:h('div',null,samButton('Lembrete no Calendário · −15 min',()=>reminder(e)),h('small',null,'Usa a data salva e, sem horário, 09h. Importe o arquivo no Calendário. Alterações futuras não se sincronizam.')));
  const {client,preset}=form.inputs;
  const info=h('p',{class:'note'});preset.after(info);
  function refresh(){
@@ -632,7 +741,7 @@ render();
 
 $('#fab').disabled=true;
 function openStudio(data){
- groups=data?.groups??[];clients=data?.clients??[{id:'BOLOLO',name:'Bololô',color:'#e6ff2e'}];
+ historySAM=data?.historySAM||[];groups=data?.groups??[];clients=data?.clients??[{id:'BOLOLO',name:'Bololô',color:'#e6ff2e'}];
  events=data?.events??[];refs=data?.refs??[];rfolders=data?.rfolders??[];
  loaded=true;$('#fab').disabled=false;render()
 }
@@ -648,7 +757,7 @@ const firebaseConfig = {
 };
 const enter=$('#enter'),notice=$('#notice'),gate=$('#gate'),studio=$('#studio');
 let auth,authApi,storeApi,uid,folder,stopWatch,rev=0,pages=0,pending=0,blocked=false,queue=Promise.resolve();
-const snapshot=()=>({groups,clients,events,refs,rfolders});
+const snapshot=()=>({historySAM,groups,clients,events,refs,rfolders});
 function legacy(){
  return new Promise(resolve=>{
   if(!window.indexedDB)return resolve(null);
@@ -752,9 +861,14 @@ async function boot(){
   const [app,A,F]=await Promise.all(['app','auth','firestore'].map(k=>import(cdn+k+'.js')));
   authApi=A;storeApi=F;
   const base=app.initializeApp(firebaseConfig);
-  auth=A.initializeAuth(base,{persistence:A.inMemoryPersistence,popupRedirectResolver:A.browserPopupRedirectResolver});
+  auth=A.initializeAuth(base,{persistence:[A.indexedDBLocalPersistence,A.inMemoryPersistence],popupRedirectResolver:A.browserPopupRedirectResolver});
   db=F.getFirestore(base);
   const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  await auth.authStateReady();
+  if(auth.currentUser){
+   notice.textContent='Abrindo sua agenda…';
+   try{await connect(auth.currentUser)}catch{await A.signOut(auth).catch(()=>{});notice.textContent='Entre novamente para continuar.'}
+  }
   enter.disabled=false;
   enter.onclick=async()=>{
    enter.disabled=true;notice.textContent='Escolha sua conta Google…';
@@ -1053,5 +1167,20 @@ summary{cursor:pointer;font-weight:800;padding:17px 0}
 @media(min-width:990px){.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}}
 @media(max-width:540px){.clienttitle{flex-wrap:wrap;gap:10px}.clienttitle .seg{margin-left:0}.clienttitle>div:not(.seg){max-width:75%}.asset div{flex-basis:100%}.brand{font-size:16px;gap:8px}.bar .fab{font-size:12px;padding:10px}}
 </style>
-</body>
+<style>
+.focusSAM>details,.focusSAM>.headrow{display:none}
+#daily{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#daily button,.samAction{color:var(--text);background:none;text-align:left;border:0;padding:8px 0;font:700 15px var(--body);cursor:pointer}
+#daily small,.samPanel p{display:block;color:#bdbcc2;font:500 12px var(--body);margin:4px 0}
+#daily .upnext{max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:13px}
+.samAction{display:block;width:100%;padding:15px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.samAction:hover,#daily button:hover{color:var(--lime)}
+@media(prefers-reduced-motion:no-preference){
+.tabbar button[aria-current=page] svg,.day[aria-pressed=true]{animation:samPick .34s ease-out both;animation-delay:0s!important}
+@keyframes samPick{from{transform:scale(.84)}65%{transform:scale(1.06)}}
+#enter:disabled:after{content:"";position:absolute;bottom:0;left:0;width:32%;height:2px;background:#ff8234;animation:loadingSAM 1s infinite alternate}
+#enter{position:relative;overflow:hidden}
+@keyframes loadingSAM{to{transform:translateX(210%)}}
+}
+</style></body>
 </html>
