@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda Samuka Studio</title>
-<meta name="description" content="Agenda editorial de conteúdo para um estúdio de redes sociais. Mostra um painel geral com anel de progresso da semana, uma pasta por cliente com calendário próprio e um banco de referências. Aceita importar uma agenda colada ou enviada em texto. Visual escuro com tipografia grande, azul elétrico e amarelo ácido.">
+<meta name="description" content="Agenda editorial de conteúdo para um estúdio de redes sociais. Mostra um painel geral com anel de progresso da semana, uma pasta por cliente com calendário próprio e um banco de referências. Aceita importar uma agenda colada ou enviada em texto. Acesso individual pelo Google.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0b0c;--panel:#17171b;--panel2:#212127;--line:#2c2c34;--text:#f1f0ea;--muted:#9a9aa3;--lime:#e6ff2e;--blue:#1d3bff;--ok:#4cd08a;--display:"Anton","Impact","Arial Narrow",sans-serif;--body:"Manrope","Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:dark}
@@ -19,7 +19,89 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked"><style>
+[hidden]{display:none!important}
+body.locked{padding:0;overflow-x:hidden}
+#gate{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100vh;min-height:100svh;background:#080609;color:#fff6ed;overflow:hidden;padding:80px 0}
+#gate .sky{position:absolute;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse 68% 43% at 50% 49%,#ff9d60 0,#d63c17 29%,#681809 54%,#210b0c 74%,#080609 100%);animation:aperture 1.45s cubic-bezier(.67,0,.18,1) both}
+#gate .sun{position:absolute;top:46%;left:50%;width:min(68vw,57svh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#fffde5,#ffbc75 47%,#fa4e20 82%);transform:translate(-50%,-50%);box-shadow:0 0 90px #ff844777;animation:ascend 2.1s cubic-bezier(.25,.7,.19,1) both}
+#ridge{width:100%;height:100%;position:absolute;inset:0;animation:approach 2.4s cubic-bezier(.16,.65,.25,1) both}
+#gate .sky:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#17070555 49%,#080609bb 65%,#080609 91%),radial-gradient(ellipse at center,transparent 42%,#080609a8 85%)}
+#gate .beam{position:absolute;top:48%;height:2px;left:0;right:0;background:linear-gradient(90deg,transparent,#fff7df,transparent);box-shadow:0 0 30px #ff6735;animation:flash 1.3s both}
+.clapper{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:0 5% auto;padding-top:max(24px,env(safe-area-inset-top));font:11px monospace;letter-spacing:.13em}
+.clapper button,#exit{border:1px solid #ffffff45;border-radius:24px;background:#12111288;padding:10px 16px;font:13px var(--body)}
+.slate{width:100%;text-align:center;display:grid;justify-items:center;padding-top:11svh}
+.slashes{display:flex;gap:6px;transform:skew(-17deg);margin-bottom:24px}
+.slashes i{width:clamp(8px,1.1vw,15px);height:clamp(34px,4.9vw,60px);background:#180c09;animation:cut .62s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.3s + var(--i) * .12s)}
+#gate h1{font:400 clamp(68px,min(20vw,17svh),185px)/1.15 var(--display);letter-spacing:-.035em;margin:0;display:flex;text-shadow:0 4px 48px #350f0c60}
+#gate h1 span{display:inline-block;animation:credit .82s cubic-bezier(.16,.8,.18,1) both;animation-delay:calc(.58s + var(--i) * .053s)}
+.studioName{font:600 clamp(12px,1.1vw,17px) var(--body);letter-spacing:.8em;padding-left:.8em;margin:12px 0 clamp(42px,8vh,90px);animation:spacing 1s .87s both}
+#enter{display:flex;align-items:center;justify-content:center;gap:13px;background:white;color:#161619;padding:0 26px;border:none;border-radius:30px;height:52px;font:700 15px var(--body);transition:transform .2s}
+#enter:hover{transform:translateY(-2px)}
+#gate .loginline{animation:arrive .55s 1.14s both;display:grid;justify-items:center}
+#gate #notice{font-size:13px;color:#e4d5ce;max-width:min(380px,84vw);margin:16px 0;min-height:40px}
+#gate footer{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font:10px monospace;letter-spacing:.24em;color:#c0afaa}
+#gate.skip *{animation:none!important}
+#gate.out{animation:closeFilm .4s forwards}
+@keyframes closeFilm{to{opacity:0;transform:scale(1.04)}}
+@keyframes aperture{from{clip-path:inset(49.88% 50% 49.88%)}28%{clip-path:inset(49.88% 0 49.88%)}to{clip-path:inset(0)}}
+@keyframes flash{0%{transform:scaleX(0)}38%{transform:scaleX(1);opacity:1}100%{opacity:0}}
+@keyframes ascend{from{transform:translate(-50%,-20%) scale(.78)}}
+@keyframes approach{from{transform:scale(1.18)}}
+@keyframes cut{from{transform:translateY(-45px);opacity:0}}
+@keyframes credit{from{transform:translateY(40%) scale(.92);opacity:0;clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@keyframes spacing{from{letter-spacing:.15em;opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+#account{display:flex;align-items:center;justify-content:space-between;padding:4px 5vw}
+#account .sync{margin:0;padding:0;max-width:72%}
+@media(max-width:550px){#gate .sky{background-size:160% 100%;background-position:center}#gate .sun{top:42%}.clapper{font-size:10px}.slate{padding-top:8svh}}
+</style>
+<section id="gate" aria-label="Entrada da agenda">
+<div class="sky" aria-hidden="true"><div class="sun"></div><canvas id="ridge"></canvas></div>
+<div class="beam"></div>
+<div class="clapper"><span>◉　AGENDA EDITORIAL</span><button id="skip">Pular abertura</button></div>
+<div class="slate">
+<div class="slashes" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div>
+<h1 aria-label="Samuka"><span style="--i:0">S</span><span style="--i:1">A</span><span style="--i:2">M</span><span style="--i:3">U</span><span style="--i:4">K</span><span style="--i:5">A</span></h1>
+<div class="studioName">STUDIO</div>
+<div class="loginline">
+<button id="enter" disabled><svg width="20" height="20" aria-hidden="true" viewBox="0 0 48 48"><path fill="#4285F4" d="M46.98 24.55c0-1.57-.14-3.08-.4-4.55H24v9.02h12.94a11.06 11.06 0 0 1-4.8 7.2v6.02h7.78c4.55-4.18 7.06-10.36 7.06-17.69Z"/><path fill="#34A853" d="M24 48c6.48 0 11.91-2.15 15.88-5.8l-7.77-6.02c-2.16 1.44-4.92 2.3-8.11 2.3-6.25 0-11.55-4.22-13.45-9.91H2.51v6.22A24 24 0 0 0 24 48Z"/><path fill="#FBBC05" d="M10.55 28.57a14.4 14.4 0 0 1 0-9.14v-6.22H2.51a24 24 0 0 0 0 21.58Z"/><path fill="#EA4335" d="M24 9.52c3.53 0 6.69 1.22 9.19 3.59l6.9-6.9C35.9 2.3 30.47 0 24 0A24 24 0 0 0 2.51 13.21l8.04 6.22C12.45 13.74 17.75 9.52 24 9.52Z"/></svg>Continuar com Google</button>
+<div id="notice" role="status">Acesso exclusivo do estúdio</div>
+</div></div>
+<footer>SAMUKA　 /　 AGENDA PRIVADA</footer>
+</section>
+<script>
+(()=>{
+ const gate=document.getElementById('gate'),skip=document.getElementById('skip');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function stop(){gate.classList.add('skip');skip.hidden=true}
+ skip.onclick=stop;
+ if(reduced.matches)stop();
+ reduced.onchange=()=>{if(reduced.matches)stop()};
+ setTimeout(()=>{skip.hidden=true},2500);
+ const el=document.getElementById('ridge');
+ function paint(){
+  if(!el.clientWidth)return;
+  const w=el.width=Math.min(2200,el.clientWidth*2),height=el.height=Math.min(1900,el.clientHeight*2),ctx=el.getContext('2d');
+  let seed=229;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let j=0;j<500;j++){ctx.fillStyle='rgba(255,225,196,'+rand()*.55+')';ctx.fillRect(rand()*w,rand()*height*.46,1.4,1.4)}
+  const colors=['#c14323','#9e2414','#681612','#3b1010','#1a0b0e','#080609'];
+  colors.forEach((color,j)=>{
+   const peaks=Array.from({length:16},()=>rand()-.5);
+   ctx.beginPath();ctx.moveTo(0,height);
+   for(let x=0;x<=w;x++){
+    const u=x/w,k=u*13,i=Math.floor(k),v=k-i;
+    let y=.55+j*.042-Math.abs(u-.5)*.42+(peaks[i]*(1-v)+peaks[i+1]*v)*.09;
+    for(let f=1;f<7;f++)y+=Math.sin(2**f*43*u+j*7+Math.sin(u*2**f*17))*0.026/(1.75**f);
+    ctx.lineTo(x,height*(y+rand()*.003))
+   }
+   ctx.lineTo(w,height);ctx.fillStyle=color;ctx.fill()
+  });
+ }
+ new ResizeObserver(paint).observe(el);paint()
+})();
+</script>
+<div id="studio" hidden>
 <style>
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
 .brand{font-family:var(--display);font-size:20px;letter-spacing:.02em;text-transform:uppercase}
@@ -31,8 +113,8 @@ button{cursor:pointer}
 .sync.on i{background:var(--ok)}
 main{padding:0 16px}
 </style>
-<div class="bar"><div class="brand"><i></i>Samuka Studio</div><button class="jump" onclick="goCalendar()">Calendário ↓</button></div>
-<div class="sync" id="sync"><i></i><span>conectando</span></div>
+<div class="bar"><div class="brand"><i></i>Samuka Studio</div><button class="fab" id="fab">+ Nova peça</button></div>
+<div id="account"><div class="sync" role="status" id="sync"><i></i><span>conectando</span></div><button class="jump" id="backup" hidden>Baixar cópia</button><button id="exit">Sair</button></div>
 <main id="view"></main>
 <style>
 .fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;background:var(--lime);color:#111;border:0;border-radius:999px;padding:15px 22px;font-weight:800;box-shadow:0 8px 24px #000a;transition:transform .15s}
@@ -68,9 +150,8 @@ main{padding:0 16px}
 .prev div{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
 .prev b{color:var(--lime)}
 </style>
-<nav class="tabbar" aria-label="Menu"><button id="n-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button><button id="n-refs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Referências</button></nav>
-<button class="fab" id="fab">+ Nova peça</button>
-<div id="modal"></div>
+<nav class="tabbar" aria-label="Menu"><button id="n-home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>Hoje</button><button id="n-agenda"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11"/></svg>Agenda</button><button id="n-production"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4H21V20H3ZM9 4V20M15 4V20"/></svg>Produção</button><button id="n-clients"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H10L13 8H22V20H2Z"/></svg>Clientes</button><button id="n-refs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3H20V21L12 16 4 21Z"/></svg>Acervo</button></nav>
+<div id="modal"></div></div>
 
 <script>
 const PAL=['#e6ff2e','#1d3bff','#ff5b3a','#ff7ac8','#2fe0b0','#ffb020','#9b7bff'];
@@ -97,16 +178,6 @@ const ink=c=>['#1d3bff','#ff5b3a','#9b7bff'].includes(c)?'#fff':'#111';
 
 // Uma transação por alteração ou importação completa.
 const arrOf=c=>({events,refs,rfolders,clients})[c];
-function save(){
- if(!db){setSync(false,'Sem armazenamento • alterações temporárias');return}
- setSync(false,'Salvando…');
- try{
-  const tx=db.transaction('agenda','readwrite');
-  tx.objectStore('agenda').put({groups,clients,events,refs,rfolders},'studio');
-  tx.oncomplete=()=>setSync(true,'Salvo neste navegador');
-  tx.onabort=()=>setSync(false,'Falha ao salvar • não feche a página');
- }catch{setSync(false,'Falha ao salvar • não feche a página')}
-}
 function persist(col,obj){
  const arr=arrOf(col),k=arr.findIndex(x=>x.id===obj.id);
  if(k>=0)arr[k]=obj;else arr.push(obj);
@@ -184,7 +255,7 @@ function calendar(c){
     h('button',{class:'outline',onclick:()=>editEvent()},'+ Peça neste dia'),dl.length?h('div',{class:'prog'},h('i',{style:'width:'+done/dl.length*100+'%'})):null,
     ...(dl.length?dl.map((e,i)=>h('div',{class:'item',style:'animation-delay:'+i*60+'ms',onclick:()=>editEvent(e)},
       h('div',{class:'stripe',style:'background:'+ccol(e.client)}),
-      h('div',null,h('button',{class:'t edit'},e.title),h('div',{class:'m'},[e.time,cname(e.client),e.format,e.note].filter(Boolean).join(' · ')),e.link?h('a',{href:e.link,target:'_blank',rel:'noopener',onclick:x=>x.stopPropagation()},'Referência ↗'):null),
+      h('div',null,h('button',{class:'t edit'},e.title),h('div',{class:'m'},[e.time,cname(e.client),e.format,cmap()[e.client]?.presets?.find(x=>x.id===e.preset)?.name,e.note].filter(Boolean).join(' · ')),e.link?h('a',{href:e.link,target:'_blank',rel:'noopener',onclick:x=>x.stopPropagation()},'Referência ↗'):null),
       h('button',{class:'pill','data-s':e.status,onclick:ev=>{ev.stopPropagation();persist('events',{...e,status:ST[(ST.indexOf(e.status)+1)%ST.length]})}},e.status))):
       [h('div',{class:'empty'},'Nada neste dia.')])));
   return wrap}
@@ -199,10 +270,7 @@ function readiness(id){
 function openClient(c){
  activeTool=c.id;route={p:'client',c:c.id};render();scrollTo(0,0)
 }
-function goCalendar(){
- if(route.p!=='home'){route={p:'home',c:null};render()}
- $('#agenda')?.scrollIntoView({block:'start'})
-}
+function goCalendar(){go('agenda')}
 function logo(c){
  const src=c.cover||(c.id==='BOLOLO'?avatar:'');
  return src?h('img',{src,alt:'',draggable:'false'}):h('span',{class:'initial',style:'color:'+c.color},c.name.slice(0,2).toUpperCase())
@@ -293,7 +361,7 @@ function newGroup(){
 function viewHome(){
  const v=h('div',{class:'home'}),s=readiness(null),dates=mode==='week'?weekRange():monthRange();
  const range=dates.map(x=>x.slice(5).split('-').reverse().join('/')).join(' — ');
- v.append(h('section',{class:'stage'},h('div',{class:'summary'},
+ if(route.p==='home')v.append(h('section',{class:'stage'},h('div',{class:'summary'},
   h('div',{class:'overline'},'Produção geral   /   '+range),
   h('h1',null,mode==='week'?'Esta ':'Este ',h('em',null,mode==='week'?'semana':'mês')),
   h('div',{class:'meter'},h('strong',null,s.ratio+'%'),h('div',null,h('b',null,s.ready+' de '+s.t+' peças prontas'),h('div',null,s.done+' publicadas · '+(s.t-s.ready)+' em produção'))),
@@ -314,18 +382,73 @@ function viewHome(){
    h('span',{class:'folderinfo'},h('small',null,h('i',{style:'background:'+c.color}),c.group||'Cliente'),h('strong',null,c.name),h('span',null,x.ready+' de '+x.t+' prontas · '+x.ratio+'%')),h('span',{class:'arr'},'↗')))
  });
  if(!fl.childElementCount)fl.append(h('div',{class:'empty'},'Nenhum cliente nesta pasta.'));
- v.append(fl,h('div',{class:'headrow',id:'agenda'},h('h2',null,'Calendário geral'),h('button',{class:'outline',onclick:()=>clients.length?importer(clients[0].id):editClient()},'Importar agenda')),calendar(null));
- return v
+ v.append(fl);return v
+}
+function go(p){
+ route={p,c:null};render();window.scrollTo(0,0)
+}
+function viewAgenda(){
+ return h('div',null,h('div',{class:'headrow'},h('h2',null,'Agenda geral'),h('button',{class:'outline',onclick:()=>clients.length?importer(clients[0].id):editClient()},'Importar agenda')),calendar(null))
+}
+function viewProduction(){
+ const v=h('div',null,h('h2',{class:'sec'},'Produção'));
+ const board=h('div',{class:'board'});
+ for(const status of ST){
+  const list=events.filter(e=>e.status===status).sort((a,b)=>a.date.localeCompare(b.date));
+  board.append(h('details',{open:list.length>0&&status!=='publicado'},h('summary',null,status+' · '+list.length),
+  list.length?list.map(e=>h('button',{class:'job',onclick:()=>editEvent(e)},h('small',null,cname(e.client)+' · '+e.date.split('-').reverse().join('/')),h('b',null,e.title),e.time)):h('p',{class:'empty'},'Sem peças')))
+ }
+ v.append(board);return v
+}
+function editResource(c,key,item){
+ const preset=key==='presets',list=c[key]||[],id=item?.id||nid();
+ const fields=[{k:'name',l:preset?'Nome do padrão':'Nome do material',ph:preset?'Ex.: Reels de produto':'Ex.: Logo negativa',v:item?.name}];
+ if(preset){
+  for(const [k,l] of [['type','Uso (Reels, feed, Stories…)'],['app','Aplicativo'],['filter','Filtro e intensidade'],['settings','Ajustes, legendas e exportação']])
+   fields.push({k,l,type:k==='settings'?'area':'text',v:item?.[k]??(k==='app'?'CapCut':'')})
+ }else{
+  const kinds=['Logo principal','Logo reduzida','Logo negativa','Cor','Tipografia','Manual da marca','Grafismo','Elemento visual','Outro'];
+  fields.push({k:'type',l:'Tipo',type:'select',opts:kinds.map(x=>[x,x]),v:item?.type||kinds[0]},
+   {k:'value',l:'Código de cor, fonte ou instrução',v:item?.value})
+ }
+ fields.push({k:'link',l:'Link HTTPS do arquivo ou pasta (opcional)',v:item?.link});
+ function update(items){
+  persist('clients',{...c,[key]:items});
+  const section=document.getElementById(key);section.open=true;section.scrollIntoView({block:'nearest'})
+ }
+ sheet((item?'Editar ':'Adicionar ')+(preset?'padrão':'material'),fields,v=>{
+  if(!v.name)return 'Digite um nome.';
+  v.link=cleanLink(v.link);if(v.link===null)return 'Verifique o link HTTPS.';
+  if(!preset&&!v.link&&!v.value)return 'Inclua um link ou valor.';
+  if(v.type==='Cor'&&!preset&&!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.value))return 'Use uma cor como #FFDD00.';
+  const next={...v,id};update(item?list.map(x=>x.id===id?next:x):[...list,next])
+ },item?()=>{
+  if(preset&&events.some(e=>e.preset===id))return 'Desvincule este padrão das peças antes.';
+  update(list.filter(x=>x.id!==id))
+ }:null)
+}
+function resources(c,key){
+ const preset=key==='presets',items=c[key]||[];
+ const d=h('details',{id:key,class:'kit'},h('summary',null,preset?'Padrões de edição':'Materiais da marca'));
+ if(!preset&&(c.cover||c.id==='BOLOLO'))d.append(h('a',{class:'asset',download:c.name+'-avatar.png',href:c.cover||avatar},logo(c),'Baixar avatar ↓'));
+ for(const x of items){
+  const value=preset?[x.type,x.app,x.filter,x.settings].filter(Boolean).join(' · '):x.value;
+  d.append(h('div',{class:'asset'},h('div',null,h('small',null,preset?'Padrão':x.type),h('b',null,x.name),h('span',null,value)),
+   x.link?h('a',{href:x.link,target:'_blank',rel:'noopener noreferrer'},'Abrir ↗'):null,
+   value?h('button',{class:'outline',onclick:async ev=>{
+    const btn=ev.currentTarget;try{await navigator.clipboard.writeText(value);btn.textContent='Copiado'}catch{prompt('Copie o texto',value)}
+   }},'Copiar'):null,h('button',{class:'outline',onclick:()=>editResource(c,key,x)},'Editar')))
+ }
+ d.append(h('button',{class:'outline',onclick:()=>editResource(c,key)},preset?'+ Novo padrão':'+ Novo material'));return d
 }
 function viewClient(){
-  const c=cmap()[route.c];if(!c){route={p:'home',c:null};return viewHome()}
-  const v=h('div',null);const p=period(c.id,mode),s=stats(p);
-  v.append(h('section',{class:'hero',style:'background:'+c.color+';color:'+ink(c.color)},
-    h('button',{class:'back',onclick:()=>{route={p:'home',c:null};render()}},'← Geral'),h('h1',null,c.name),
-    h('div',{class:'hrow'},ring(s.pct,120),h('div',null,h('div',{class:'big'},s.done+' de '+s.t+' publicadas'),h('div',{class:'sub'},mode==='week'?'esta semana':'este mês'),modeSwitch())),
-    s.t?stackBar(s.c,s.t):null,
-    h('div',{class:'acts'},h('button',{onclick:()=>importer(c.id)},'Importar agenda'),h('button',{onclick:()=>editClient(c)},'Editar cliente'))));
-  v.append(calendar(c.id));return v}
+ const c=cmap()[route.c];if(!c){route={p:'home',c:null};return viewHome()}
+ const s=readiness(c.id);
+ return h('div',{class:'clientpage'},h('button',{class:'jump',onclick:()=>go('clients')},'← Clientes'),
+  h('div',{class:'clienttitle'},logo(c),h('div',null,h('h1',null,c.name),h('small',null,s.ready+' de '+s.t+' prontas · '+s.done+' publicadas')),modeSwitch()),
+  calendar(c.id),resources(c,'materials'),resources(c,'presets'),
+  h('div',{class:'headrow'},h('button',{class:'outline',onclick:()=>importer(c.id)},'Importar agenda'),h('button',{class:'outline',onclick:()=>editClient(c)},'Editar cliente')))
+}
 function platform(l){let host='';try{host=new URL(l).hostname.replace(/^www\./,'')}catch(e){}
   if(/youtu/.test(host))return{n:'YouTube',c:'#e62117',t:'#fff'};
   if(/instagram/.test(host))return{n:'Instagram',c:'#c2185b',t:'#fff'};
@@ -364,11 +487,12 @@ function viewRefs(){
 
 function render(){
   const y=window.scrollY;
-  $('#n-home').setAttribute('aria-current',route.p!=='refs'?'page':'false');$('#n-refs').setAttribute('aria-current',route.p==='refs'?'page':'false');
-  $('#fab').textContent=route.p==='refs'?'+ Nova referência':'+ Nova peça';
+  const tab=route.p==='client'?'clients':route.p;
+  document.querySelectorAll('.tabbar button').forEach(b=>b.setAttribute('aria-current',b.id==='n-'+tab?'page':'false'));
+  $('#fab').textContent=route.p==='refs'?'+ Nova referência':route.p==='clients'?'+ Novo cliente':'+ Nova peça';
   const v=$('#view');
   if(!loaded){v.replaceChildren(h('div',{class:'empty',style:'padding:40px 0'},'Carregando…'));return}
-  v.replaceChildren(route.p==='refs'?viewRefs():route.p==='client'?viewClient():viewHome());
+  v.replaceChildren(({refs:viewRefs,client:viewClient,agenda:viewAgenda,production:viewProduction}[route.p]||viewHome)());
   window.scrollTo(0,y)}
 
 /* formulários */
@@ -387,9 +511,9 @@ function sheet(title,fields,onsave,ondel,extra){
 const clientOpts=()=>clients.map(c=>[c.id,c.name]);
 function editEvent(e,source){const n=!e;if(!clients.length){editClient();return}
   e=e||{date:sel,client:source?.client||route.c||(fc!=='ALL'?fc:clients[0].id),format:source?.format||'Reel',status:'ideia',link:source?.link||'',title:source?.title||'',note:'',time:''};
-  sheet(source?'Agendar referência':n?'Nova peça':'Editar peça',[{k:'title',l:'Título ou gancho',v:e.title},{k:'date',l:'Data',type:'date',v:e.date},{k:'time',l:'Horário de postar (opcional)',type:'time',v:e.time},
-    {k:'client',l:'Pasta',type:'select',opts:clientOpts(),v:e.client},{k:'format',l:'Formato',type:'select',opts:FM.map(x=>[x,x]),v:e.format},
-    {k:'status',l:'Status',type:'select',opts:ST.map(x=>[x,x]),v:e.status},{k:'link',l:'Link de referência (opcional)',v:e.link},{k:'note',l:'Descrição do post',type:'area',v:e.note}],
+  const form=sheet(source?'Agendar referência':n?'Nova peça':'Editar peça',[{k:'title',l:'Título ou gancho',v:e.title},{k:'date',l:'Data',type:'date',v:e.date},{k:'time',l:'Horário de postar (opcional)',type:'time',v:e.time},
+    {k:'client',l:'Cliente',type:'select',opts:clientOpts(),v:e.client},{k:'format',l:'Formato',type:'select',opts:FM.map(x=>[x,x]),v:e.format},
+    {k:'preset',l:'Padrão de edição (opcional)',type:'select',opts:[]},{k:'status',l:'Status',type:'select',opts:ST.map(x=>[x,x]),v:e.status},{k:'link',l:'Link de referência (opcional)',v:e.link},{k:'note',l:'Descrição do post',type:'area',v:e.note}],
     v=>{if(!v.title)return 'Escreva um título.';if(!v.date)return 'Escolha a data.';v.link=cleanLink(v.link);
     if(v.link===null)return 'Confira o endereço HTTPS.';
     if(events.some(x=>x.id!==e.id&&duplicate(x,v)))return 'Essa peça já está na agenda deste cliente nesse dia.';
@@ -397,7 +521,19 @@ function editEvent(e,source){const n=!e;if(!clients.length){editClient();return}
     sel=v.date;const d=parse(v.date);cur=new Date(d.getFullYear(),d.getMonth(),1);
     persist('events',{...e,...v,id:e.id||nid()});
     if(source)requestAnimationFrame(()=>$('.panel')?.scrollIntoView({block:'center'}))},
-    n?null:()=>remove('events',e.id))}
+    n?null:()=>remove('events',e.id));
+ const {client,preset}=form.inputs;
+ const info=h('p',{class:'note'});preset.after(info);
+ function refresh(){
+  const list=cmap()[client.value]?.presets||[];
+  preset.replaceChildren(new Option('Sem padrão',''),...list.map(x=>new Option(x.name,x.id)));
+  preset.value=list.some(x=>x.id===e.preset)?e.preset:'';
+  preset.hidden=!list.length;document.querySelector('label[for="f-preset"]').hidden=!list.length;
+  preset.onchange=()=>{const x=list.find(x=>x.id===preset.value);info.textContent=x?[x.type,x.app,x.filter,x.settings].filter(Boolean).join(' · '):''};
+  preset.onchange()
+ }
+ client.onchange=refresh;refresh()
+}
 function toCover(file,isLogo=false){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const r=Math.min(1,360/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*r));c.height=Math.max(1,Math.round(img.height*r));c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL(isLogo?'image/png':'image/jpeg',.72))};img.onerror=()=>rej(new Error('img'));img.src=fr.result};fr.onerror=()=>rej(new Error('read'));fr.readAsDataURL(file)})}
 function editRef(r){const n=!r;r=r||{folder:rf!=='ALL'?rf:'',client:'',title:'',aesthetic:'',mechanism:'',link:'',note:'',cover:''};
   let cover=r.cover||'',S=null;
@@ -490,9 +626,8 @@ function importer(cid){
     h('h3',null,'Importar agenda'),h('label',null,'Pasta'),sel2,h('label',null,'Cole a agenda com um link opcional por linha'),ta,h('label',null,'ou escolha um arquivo de texto'),file,prev,msg,
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>m.replaceChildren()},'Cancelar'),go))));ta.focus()}
 
-$('#n-home').onclick=()=>{route={p:'home',c:null};window.scrollTo(0,0);render()};
-$('#n-refs').onclick=()=>{route={p:'refs',c:null};window.scrollTo(0,0);render()};
-$('#fab').onclick=()=>route.p==='refs'?editRef():editEvent();
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>go(b.id.slice(2)));
+$('#fab').onclick=()=>route.p==='refs'?editRef():route.p==='clients'?editClient():editEvent();
 render();
 
 $('#fab').disabled=true;
@@ -501,18 +636,141 @@ function openStudio(data){
  events=data?.events??[];refs=data?.refs??[];rfolders=data?.rfolders??[];
  loaded=true;$('#fab').disabled=false;render()
 }
-function unavailable(){db=null;setSync(false,'Sem armazenamento • alterações temporárias');openStudio()}
-try{
- const req=indexedDB.open('samuka-studio',1);
- req.onupgradeneeded=()=>req.result.createObjectStore('agenda');
- req.onerror=unavailable;
- req.onsuccess=()=>{
-  db=req.result;
-  const read=db.transaction('agenda').objectStore('agenda').get('studio');
-  read.onerror=unavailable;
-  read.onsuccess=()=>{setSync(true,'Dados neste navegador');openStudio(read.result)}
+// Somente parâmetros públicos do app Web. A autorização é aplicada no Firestore.
+const firebaseConfig = {
+ apiKey: "AIzaSyCypp8CzUPNB2sZpxSmT5XM524IyEHJdGU",
+ authDomain: "samuka-agenda.firebaseapp.com",
+ projectId: "samuka-agenda",
+ storageBucket: "samuka-agenda.firebasestorage.app",
+ messagingSenderId: "1032621752940",
+ appId: "1:1032621752940:web:76f7441d07b36cdcf48e49",
+ measurementId: "G-T6CT822XC7"
+};
+const enter=$('#enter'),notice=$('#notice'),gate=$('#gate'),studio=$('#studio');
+let auth,authApi,storeApi,uid,folder,stopWatch,rev=0,pages=0,pending=0,blocked=false,queue=Promise.resolve();
+const snapshot=()=>({groups,clients,events,refs,rfolders});
+function legacy(){
+ return new Promise(resolve=>{
+  if(!window.indexedDB)return resolve(null);
+  const req=indexedDB.open('samuka-studio');
+  req.onupgradeneeded=()=>req.transaction.abort();
+  req.onerror=req.onblocked=()=>resolve(null);
+  req.onsuccess=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('agenda')){db.close();return resolve(null)}
+   const read=db.transaction('agenda').objectStore('agenda').get('studio');
+   read.onsuccess=()=>resolve(read.result);read.onerror=()=>resolve(null);db.close()
+  }
+ })
+}
+function dirty(){return pending>0||blocked}
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+function backup(){
+ const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'})),download:'agenda-samuka-'+iso(new Date())+'.json'});
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function conflict(){
+ blocked=true;setSync(false,'Não foi salvo. Baixe a cópia e recarregue.');
+ $('#backup').hidden=false;
+}
+function save(){
+ if(!loaded||!folder||blocked)return conflict();
+ const data=JSON.stringify(snapshot());
+ pending++;setSync(false,'Salvando…');
+ queue=queue.then(async()=>{
+  if(blocked)return;
+  const chunks=data.match(/[\s\S]{1,185000}/gu);
+  if(chunks.length>10)throw Error('limite');
+  const next=rev+1;
+  await storeApi.runTransaction(db,async tx=>{
+   const head=storeApi.doc(folder,'estado'),old=await tx.get(head);
+   if((old.data()?.rev||0)!==rev)throw Error('conflito');
+   tx.set(head,{rev:next,pages:chunks.length});
+   chunks.forEach((part,i)=>tx.set(storeApi.doc(folder,'parte'+i),{part,rev:next}));
+   for(let i=chunks.length;i<pages;i++)tx.delete(storeApi.doc(folder,'parte'+i))
+  });
+  pages=chunks.length;rev=next
+ }).catch(conflict).finally(()=>{
+  pending--;
+  if(!dirty())setSync(true,'Salvo na nuvem')
+ })
+}
+function unpack(snap){
+ const docs=new Map(snap.docs.map(d=>[d.id,d.data()]));
+ const head=docs.get('estado');
+ if(!head){if(docs.size)throw Error('estado');return null}
+ let parts='';
+ for(let i=0;i<head.pages;i++){
+  const chunk=docs.get('parte'+i);
+  if(chunk?.rev!==head.rev)throw Error('versão');
+  parts+=chunk.part
  }
-}catch{unavailable()}
+ const data=JSON.parse(parts);
+ rev=head.rev;pages=head.pages;
+ return data
+}
+async function logout(){
+ if(pending){setSync(false,'Aguarde o salvamento para sair.');return}
+ if(blocked&&!confirm('Alterações não salvas serão perdidas. Sair mesmo assim?'))return;
+ stopWatch?.();studio.hidden=true;gate.hidden=false;gate.classList.remove('out');
+ blocked=false;loaded=false;
+ await authApi.signOut(auth).catch(()=>{});
+ location.reload()
+}
+$('#exit').onclick=logout;$('#backup').onclick=backup;
+async function connect(user){
+ uid=user.uid;
+ folder=storeApi.collection(db,'agenda',uid,'dados');
+ const cloud=unpack(await storeApi.getDocsFromServer(folder));
+ let previous=null;
+ if(!cloud){
+  const old=await legacy().catch(()=>null);
+  if(old&&confirm('Há uma agenda antiga neste navegador. Importar para a conta Google conectada? A cópia local será preservada.'))previous=old
+ }
+ openStudio(cloud||previous);
+ if(previous){save();await queue}
+ if(!blocked)setSync(true,'Conectado ao Firestore');
+ stopWatch=storeApi.onSnapshot(folder,s=>{
+  if(!loaded||s.metadata.hasPendingWrites||s.metadata.fromCache||dirty())return;
+  const version=s.docs.find(d=>d.id==='estado')?.data().rev||0;
+  if(version<=rev)return;
+  if($('#modal').childElementCount){conflict();return}
+  try{openStudio(unpack(s));setSync(true,'Atualizado na nuvem')}catch{conflict()}
+ },()=>{studio.hidden=true;gate.hidden=false;gate.classList.remove('out');notice.textContent='Sessão interrompida. Recarregue para entrar.'});
+ gate.classList.add('out');
+ await Promise.allSettled(gate.getAnimations().map(a=>a.finished));
+ if(!gate.classList.contains('out'))return;
+ gate.hidden=true;studio.hidden=false;document.body.classList.remove('locked');window.scrollTo(0,0)
+}
+async function boot(){
+ if(!Object.values(firebaseConfig).every(Boolean)){
+  enter.disabled=false;enter.onclick=()=>notice.textContent='Prévia local · Conecte o projeto Firebase para entrar.';
+  return
+ }
+ try{
+  const cdn='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+  const [app,A,F]=await Promise.all(['app','auth','firestore'].map(k=>import(cdn+k+'.js')));
+  authApi=A;storeApi=F;
+  const base=app.initializeApp(firebaseConfig);
+  auth=A.initializeAuth(base,{persistence:A.inMemoryPersistence,popupRedirectResolver:A.browserPopupRedirectResolver});
+  db=F.getFirestore(base);
+  const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  enter.disabled=false;
+  enter.onclick=async()=>{
+   enter.disabled=true;notice.textContent='Escolha sua conta Google…';
+   try{
+    const {user}=await A.signInWithPopup(auth,provider);
+    notice.textContent='Verificando acesso…';
+    await connect(user)
+   }catch(e){
+    await A.signOut(auth).catch(()=>{});
+    notice.textContent=({'permission-denied':'Acesso negado. Confira a conta e as regras do Firestore.','auth/popup-blocked':'Permita pop-ups para entrar.','auth/popup-closed-by-user':'Entrada cancelada.','auth/unauthorized-domain':'Autorize este domínio no Firebase.'})[e.code]||'Não foi possível conectar. Confira a rede e o Firebase.';
+    enter.disabled=false
+   }
+  }
+ }catch{notice.textContent='Não foi possível iniciar o Google. Confira a rede e recarregue.'}
+}
+boot();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').replaceChildren()});
 </script>
 <style>
@@ -774,6 +1032,26 @@ main,.bar,.sync{max-width:1370px;padding-inline:5vw}
  .selected strong{font-size:clamp(21px,6vw,32px)}
  .transport{margin-top:14px}
 }
+.tabbar{padding:6px 4px max(8px,env(safe-area-inset-bottom));justify-content:center;gap:0}
+.tabbar button{min-width:0;max-width:145px;font-size:clamp(10px,2.8vw,12px)}
+.tabbar button[aria-current=page]{color:#ff815d}
+.tabbar svg{height:22px;width:22px}
+.bar{align-items:center}
+.bar .fab{position:static;box-shadow:none;padding:10px 14px;z-index:auto}
+.clienttitle,.asset{display:flex;gap:14px;align-items:center;padding:14px 0;overflow-wrap:anywhere}
+.clienttitle img,.clienttitle .initial,.asset img{width:54px;height:54px;border-radius:50%;object-fit:contain;flex:none}
+.clienttitle h1{font-size:clamp(25px,4vw,50px);line-height:1.18}
+.clienttitle small,.asset small,.job small{color:var(--muted)}
+.clienttitle .seg{margin-left:auto}
+.kit,.board details{border-top:1px solid #333;margin-top:18px;padding-bottom:4px}
+summary{cursor:pointer;font-weight:800;padding:17px 0}
+.asset{flex-wrap:wrap;border-bottom:1px solid #282828;margin-bottom:12px}
+.asset div{flex:1 1 180px;white-space:pre-line}
+.asset b,.job b{display:block}
+.job{display:block;width:100%;text-align:left;background:var(--panel);border:none;border-radius:6px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.board summary{text-transform:capitalize}
+@media(min-width:990px){.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}}
+@media(max-width:540px){.clienttitle{flex-wrap:wrap;gap:10px}.clienttitle .seg{margin-left:0}.clienttitle>div:not(.seg){max-width:75%}.asset div{flex-basis:100%}.brand{font-size:16px;gap:8px}.bar .fab{font-size:12px;padding:10px}}
 </style>
 </body>
 </html>
