@@ -446,12 +446,74 @@ function monthly(){
  };
  samPanel('Produção',month,out);month.oninput()
 }
+function batchPanel(c){
+ const all=events.filter(e=>e.client===c.id).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(!all.length)return alert('Nenhuma peça na agenda de '+c.name+'.');
+ const current=iso(cur).slice(0,7);
+ const month=h('select',{class:'f','aria-label':'Período'},h('option',{value:''},'Todos os meses'),
+  [...new Set([current,...all.map(e=>e.date.slice(0,7))])].map(m=>h('option',{value:m},MESES[+m.slice(5)-1]+' '+m.slice(0,4))));
+ month.value=current;
+ const status=h('select',{class:'f','aria-label':'Status'},h('option',{value:''},'Todos os status'),ST.map(s=>h('option',{value:s},s)));
+ const list=h('div',{class:'batchList'}),toggle=h('button',{class:'outline'}),removeBtn=h('button',{class:'btn d',id:'batchDelete'});
+ const chosen=new Set();
+ let visible=[];
+ function refresh(){
+  toggle.textContent=chosen.size===visible.length&&visible.length?'Desmarcar todas':'Selecionar todas ('+visible.length+')';
+  toggle.disabled=!visible.length;
+  removeBtn.disabled=!chosen.size;
+  removeBtn.textContent='Apagar ('+chosen.size+')'
+ }
+ function draw(){
+  chosen.clear();
+  visible=all.filter(e=>e.date.startsWith(month.value)&&(!status.value||status.value===e.status));
+  list.replaceChildren(...visible.map(e=>{
+   const check=h('input',{type:'checkbox',onchange:()=>{if(check.checked)chosen.add(e);else chosen.delete(e);refresh()}});
+   return h('label',null,check,h('span',null,h('small',null,e.date.split('-').reverse().join('/')+' · '+e.status+(e.time?' · '+e.time:'')),e.title))
+  }));
+  if(!visible.length)list.textContent='Nenhuma peça com esses filtros.';
+  list.scrollTop=0;refresh()
+ }
+ month.onchange=status.onchange=draw;
+ toggle.onclick=()=>{
+  const select=chosen.size!==visible.length;
+  chosen.clear();list.querySelectorAll('input').forEach((box,i)=>{box.checked=select;if(select)chosen.add(visible[i])});refresh()
+ };
+ removeBtn.onclick=()=>{
+  if(!chosen.size)return;
+  if(blocked||!loaded||[...chosen].some(e=>e.client!==c.id||!events.includes(e)))return alert('A agenda mudou. Recarregue antes de apagar.');
+  const batch=visible.filter(e=>chosen.has(e));
+  const published=batch.filter(e=>e.status==='publicado').length;
+  if(!confirm('Mover '+batch.length+' peça(s) de '+c.name+' para a lixeira?\n'+month.selectedOptions[0].textContent+' · '+published+' já publicada(s).\nSó a agenda do SAM será alterada.'))return;
+  historySAM=[{batch,at:new Date().toLocaleDateString('pt-BR'),label:c.name},...historySAM].slice(0,25);
+  events=events.filter(e=>!chosen.has(e));
+  save();render();$('#modal').replaceChildren()
+ };
+ draw();
+ samPanel('Apagar em lote',h('div',{class:'batchBox'},h('b',null,c.name),h('div',{class:'batchFilters'},month,status),
+ h('p',null,'Mudar os filtros limpa a seleção. Para recuperar, use Buscar → Histórico e lixeira.'),list,h('div',{class:'batchActions'},toggle,removeBtn)))
+}
+function restoreBatch(entry){
+ const batch=entry.batch;
+ if(blocked||!loaded)return alert('Confira a conexão antes de restaurar.');
+ if(!batch.every(e=>cmap()[e.client]))return alert('O cliente foi excluído.');
+ const keep=batch.filter(e=>!events.some(x=>x.id===e.id||duplicate(x,e)));
+ if(!keep.length)return alert('As peças já estão na agenda.');
+ if(!confirm('Restaurar '+keep.length+' peça(s) de '+entry.label+'?'+(keep.length<batch.length?' As duplicadas ficarão na lixeira.':'')))return;
+ events.push(...keep);
+ entry.batch=batch.filter(e=>!keep.includes(e));
+ if(!entry.batch.length)historySAM=historySAM.filter(x=>x!==entry);
+ save();render();journal()
+}
+
 function journal(){
- samPanel('Histórico',h('p',null,'Últimas 25 alterações de peças. Toque para restaurar a versão anterior ou recuperar da lixeira.'),...historySAM.map(({old,label,at})=>samButton(at+' · '+label+' / '+old.title,()=>{
+ samPanel('Histórico',h('p',null,'Últimas 25 alterações de peças. Toque para restaurar a versão anterior ou recuperar da lixeira.'),...historySAM.map(entry=>{
+  const {old,label,at,batch}=entry;
+  if(batch)return samButton(at+' · Lixeira · '+label+' / Restaurar '+batch.length+' peça(s)',()=>restoreBatch(entry));
+  return samButton(at+' · '+label+' / '+old.title,()=>{
   if(!cmap()[old.client])return alert('O cliente foi excluído.');
   if(events.some(e=>e.id!==old.id&&duplicate(e,old)))return alert('Peça duplicada.');
   if(confirm('Restaurar esta versão?')){persist('events',old);journal()}
- })))
+ })}))
 }
 function reminder(e){
  const date=new Date(e.date+'T'+(e.time||'09:00'));
@@ -551,6 +613,7 @@ function viewClient(){
  return h('div',{class:'clientpage'},h('button',{class:'jump',onclick:()=>go('clients')},'← Clientes'),
   h('div',{class:'clienttitle'},logo(c),h('div',null,h('h1',null,c.name),h('small',null,s.ready+' de '+s.t+' prontas · '+s.done+' publicadas')),modeSwitch()),
   h('button',{class:'jump',onclick:e=>{const on=e.target.closest('.clientpage').classList.toggle('focusSAM');e.target.textContent=on?'Sair do foco':'Focar na agenda'}},'Focar na agenda'),
+  h('button',{class:'jump',id:'batchOpen',onclick:()=>batchPanel(c)},'Apagar em lote'),
   calendar(c.id),resources(c,'materials'),resources(c,'presets'),
   h('div',{class:'headrow'},h('button',{class:'outline',onclick:()=>importer(c.id)},'Importar agenda'),h('button',{class:'outline',onclick:()=>editClient(c)},'Editar cliente')))
 }
@@ -1200,5 +1263,15 @@ summary{cursor:pointer;font-weight:800;padding:17px 0}
  .reel{padding-top:22px}
 }
 @media(max-width:365px){.bar .brand{font-size:13px;gap:5px}.bar #findSAM,.bar .fab{font-size:11px;padding:9px 7px}}
+#batchOpen{padding:12px;color:#ff9786}
+.batchBox{clear:both;display:grid;gap:10px;padding-top:10px;overflow-wrap:anywhere}
+.batchFilters,.batchActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.batchFilters select{width:49%;min-width:0;font-size:16px;padding:10px 6px}
+.batchList{overflow:auto;max-height:40svh;overscroll-behavior:contain}
+.batchList label{display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--text);font-size:14px;padding:12px 4px;margin:0;border-bottom:1px solid var(--line)}
+.batchList small{display:block;color:#bcbac0;font-size:12px;font-weight:500}
+.batchList input{width:22px;height:22px;flex:none;accent-color:var(--lime)}
+.batchActions button{min-height:44px;font-size:13px;padding:8px 10px}
+.batchActions button:disabled{opacity:.45}
 </style></body>
 </html>
